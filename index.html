@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Kat ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400&display=swap');
+
+        body {
+            background-color: #0b1121;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        #starField { position: absolute; width: 100%; height: 100%; z-index: 0; }
+        
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 95%;
+            max-width: 600px;
+            position: relative;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+
+        /* --- ENVELOPE --- */
+        .envelope-wrapper { position: relative; width: 280px; height: 180px; z-index: 20; cursor: pointer; }
+        .envelope {
+            position: absolute; width: 100%; height: 100%;
+            background-color: #c0392b; border-radius: 0 0 5px 5px; z-index: 2;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+        .envelope::before {
+            content: ""; position: absolute; z-index: 4;
+            border-top: 90px solid transparent; border-right: 140px solid #e74c3c;
+            border-bottom: 90px solid #e74c3c; border-left: 140px solid transparent;
+            bottom: 0; left: 0;
+        }
+        .envelope::after {
+            content: ""; position: absolute; z-index: 4;
+            border-top: 90px solid transparent; border-right: 140px solid transparent;
+            border-bottom: 90px solid #f05a4f; border-left: 140px solid #f05a4f;
+            bottom: 0; left: 0;
+        }
+        .lid {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-top: 100px solid #c0392b; border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            transform-origin: top; transition: transform 0.6s ease; z-index: 5;
+        }
+
+        /* --- LETTER --- */
+        .letter {
+            position: absolute; bottom: 0; width: 90%; height: 0; background: #fff;
+            padding: 0; overflow: hidden; border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.8s ease-in-out; opacity: 0;
+            display: flex; flex-direction: column; z-index: 1;
+        }
+
+        .container.open .letter { 
+            height: 520px; padding: 40px; opacity: 1; bottom: 100px; overflow-y: auto;
+        }
+        .container.open .lid { transform: rotateX(180deg); z-index: 0; }
+
+        .letter h2 { font-family: 'Dancing Script', cursive; color: #c0392b; margin-top: 0; font-size: 28px; }
+        .letter p { font-size: 15px; color: #333; line-height: 1.6; margin-bottom: 15px; }
+
+        /* --- VALENTINE BUTTONS --- */
+        .val-btns { margin-top: 20px; display: flex; gap: 15px; justify-content: center; position: relative; height: 100px; width: 100%; }
+        .yes { background: #ff4d6d; color: white; border: none; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 16px; z-index: 20; position: relative; }
+        .no { background: #95a5a6; color: white; border: none; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.2s ease; z-index: 10; position: absolute; right: 20%; }
+
+        /* --- PINK LILIES (Based on your image) --- */
+        .flower-bed { position: absolute; bottom: -10px; width: 100%; display: flex; justify-content: space-around; pointer-events: none; z-index: 15; }
+        .lily { position: relative; transform-origin: bottom; animation: sway 4s ease-in-out infinite alternate; }
+        .lily-head { position: relative; width: 60px; height: 60px; }
+        .petal {
+            position: absolute; width: 45px; height: 20px;
+            background: linear-gradient(to right, #f48fb1, #fce4ec);
+            border-radius: 50% 50% 10% 10%; top: 50%; left: 50%;
+            transform-origin: left center; box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+        .petal:nth-child(1) { transform: rotate(0deg) translate(2px); }
+        .petal:nth-child(2) { transform: rotate(72deg) translate(2px); }
+        .petal:nth-child(3) { transform: rotate(144deg) translate(2px); }
+        .petal:nth-child(4) { transform: rotate(216deg) translate(2px); }
+        .petal:nth-child(5) { transform: rotate(288deg) translate(2px); }
+        
+        /* Sparkles from your image */
+        .sparkle {
+            position: absolute; width: 3px; height: 3px; background: #fff;
+            border-radius: 50%; box-shadow: 0 0 8px #fff, 0 0 12px #ff80ab;
+            animation: floatUp 3s infinite ease-out; opacity: 0;
+        }
+        .stem { width: 4px; height: 120px; background: linear-gradient(to top, #2e7d32, #81c784); margin: -5px auto 0; border-radius: 2px; }
+
+        /* --- SUCCESS OVERLAY (Using your GIF) --- */
+        #successOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 17, 33, 0.98);
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 100; color: white; text-align: center;
+        }
+        #successOverlay img { 
+            width: 80%; max-width: 400px; border-radius: 15px; 
+            margin-bottom: 20px; border: 3px solid #ff4d6d;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.6); 
+        }
+
+        /* --- CONTROLS --- */
+        .controls { position: absolute; bottom: 40px; text-align: center; width: 100%; z-index: 30; }
+        .btn-main { background: #e74c3c; color: white; border: none; padding: 14px 35px; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 18px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: 0.3s; }
+
+        @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-60px) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="starField"></div>
+
+    <div class="container" id="mainContainer">
+        <div class="envelope-wrapper" onclick="toggleLetter()">
+            <div class="lid"></div>
+            <div class="envelope"></div>
+        </div>
+
+        <div class="letter">
+            <h2>Hey Kattt BABYYYYY... 💖</h2>
+            <p>I just wanna say thank you… for always caring about me, for cheering me up, and for making me feel so special. It means the world to me.</p>
+            <p>I love talking to you, every little moment we share makes me smile. I'm always thinking about you.</p>
+            <p>I’m trying my best to improve myself—for my knowledge, my skills, and my future—to be someone who deserves you.</p>
+            <p>You mean so much to me, and I just… love you, Kattt.</p>
+            
+            <p style="text-align: center; font-weight: bold; margin-top: 20px;">Will you be my Valentine?</p>
+            <div class="val-btns" id="buttonContainer">
+                <button class="yes" onclick="showSuccess()">YES!</button>
+                <button class="no" id="noBtn" onmouseover="dodge()" onclick="dodge()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="successOverlay">
+        <img src="nam-joo-hyuk-joohyuk.gif" alt="Success Celebration">
+        <h1>Yay! ❤️</h1>
+        <p>You just made me the happiest guy ever.</p>
+    </div>
+
+    <div class="controls" id="uiControls">
+        <button class="btn-main" onclick="toggleLetter()">Open Your Letter</button>
+    </div>
+
+    <div class="flower-bed" id="flowerBed"></div>
+
+    <script>
+        // Star Logic
+        const stars = document.getElementById('starField');
+        for(let i=0; i<100; i++) {
+            const s = document.createElement('div');
+            s.style.position = 'absolute'; s.style.width = '2px'; s.style.height = '2px';
+            s.style.background = 'white'; s.style.left = Math.random()*100+'%'; s.style.top = Math.random()*100+'%';
+            s.style.opacity = Math.random();
+            stars.appendChild(s);
+        }
+
+        // Animated Lily Logic (Inspired by your lily image)
+        const bed = document.getElementById('flowerBed');
+        for(let i=0; i<8; i++) {
+            const l = document.createElement('div');
+            l.className = 'lily';
+            let petalsHTML = '';
+            for(let p=0; p<5; p++) petalsHTML += '<div class="petal"></div>';
+            let sparklesHTML = '';
+            for(let s=0; s<5; s++) { // Increased sparkles for that "magical" look
+                const delay = Math.random() * 3;
+                const left = Math.random() * 50 - 25;
+                sparklesHTML += `<div class="sparkle" style="animation-delay: ${delay}s; left: ${left}px;"></div>`;
+            }
+            l.innerHTML = `<div class="lily-head">${petalsHTML}${sparklesHTML}</div><div class="stem"></div>`;
+            l.style.animationDelay = (i * 0.4) + 's';
+            bed.appendChild(l);
+        }
+
+        function toggleLetter() {
+            document.getElementById('mainContainer').classList.toggle('open');
+        }
+
+        function dodge() {
+            const btn = document.getElementById('noBtn');
+            const container = document.getElementById('buttonContainer');
+            const maxWidth = container.offsetWidth - btn.offsetWidth;
+            const randomX = Math.floor(Math.random() * maxWidth);
+            const randomY = Math.floor(Math.random() * 60) - 30;
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+        }
+
+        function showSuccess() {
+            document.getElementById('mainContainer').style.opacity = '0';
+            document.getElementById('uiControls').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('mainContainer').style.display = 'none';
+                document.getElementById('uiControls').style.display = 'none';
+                document.getElementById('successOverlay').style.display = 'flex';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
